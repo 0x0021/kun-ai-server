@@ -1,0 +1,26 @@
+# 本地工具链与构建产物
+.toolchain/
+android-app/.gradle/
+android-app/.kotlin/
+android-app/build/
+android-app/app/build/
+*.apk
+*.dex
+
+# 密钥与本机数据（严禁提交）
+config/api_key
+**/api_key
+*.key
+*.pem
+
+# 日志、测试输出与临时文件
+logs/
+*.log
+*.csv
+*.part
+*.state
+*.pid
+*.tmp
+.DS_Store
+__pycache__/
+*.pyc
