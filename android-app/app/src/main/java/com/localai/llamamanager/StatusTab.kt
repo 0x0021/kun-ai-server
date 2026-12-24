@@ -208,8 +208,7 @@ private fun StatusControlCard(
                     Pill(formatDuration(status.procSec), Primary)
                 }
                 HorizontalDivider(color = CardBorder)
-                // 6 项关键状态：竖屏 2 列 × 3 行，横屏 3 列 × 2 行
-                // 统一 2 列 × 3 行（横屏 3 列会把 HTTP 200 / 模型 ID 挤成省略号）；
+                // 6 项关键状态统一 2 列 × 3 行（横屏 3 列会把 HTTP 200 / 模型 ID 挤成省略号）；
                 // 运行时长已由右上角 Pill 展示，这里补上模型 ID
                 val info = listOf(
                     "健康检查" to "HTTP ${status.health}",
