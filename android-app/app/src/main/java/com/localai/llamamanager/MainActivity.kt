@@ -572,12 +572,12 @@ fun InfoRow(label: String, value: String, onClick: (() -> Unit)? = null) {
         modifier = Modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(vertical = 2.dp),
+            .padding(vertical = 1.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, fontSize = 11.sp, color = TextSub, modifier = Modifier.width(64.dp))
+        Text(label, fontSize = 11.sp, lineHeight = 16.sp, color = TextSub, modifier = Modifier.width(64.dp))
         Text(
-            value, fontSize = 12.sp, color = TextMain,
+            value, fontSize = 12.sp, lineHeight = 16.sp, color = TextMain,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
@@ -593,9 +593,9 @@ fun MetricCell(label: String, value: String, modifier: Modifier = Modifier, plac
         modifier = modifier
             .background(FieldBg, RoundedCornerShape(9.dp))
             .border(1.dp, CardBorder, RoundedCornerShape(9.dp))
-            .padding(horizontal = 5.dp, vertical = 4.dp)
+            .padding(horizontal = 5.dp, vertical = 3.dp)
     ) {
-        Text(label, fontSize = 9.sp, color = TextSub, maxLines = 1)
+        Text(label, fontSize = 9.sp, lineHeight = 12.sp, color = TextSub, maxLines = 1)
         Spacer(Modifier.height(1.dp))
         if (placeholder) {
             Box(
@@ -603,7 +603,7 @@ fun MetricCell(label: String, value: String, modifier: Modifier = Modifier, plac
                     .background(CardBorder.copy(alpha = 0.5f), RoundedCornerShape(4.dp))
             )
         } else {
-            Text(value, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextMain, maxLines = 1)
+            Text(value, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, color = TextMain, maxLines = 1)
         }
     }
 }
@@ -649,12 +649,12 @@ fun ApiTab(
     onTest: (String) -> Unit, onCopy: () -> Unit
 ) {
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Ds.gutter),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Ds.gutter, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(Ds.gap)
     ) {
         SectionCard(
             title = "本地 API 测试",
-            subtitle = "127.0.0.1:$port · temp=${infer.temperature} · top_p=${infer.topP} · max_tokens=${infer.maxTokens}",
+            subtitle = "127.0.0.1:$port · temp=${infer.temperature} · top_p=${infer.topP} · max=${infer.maxTokens}",
             icon = Icons.Filled.Terminal
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {

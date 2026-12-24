@@ -63,6 +63,99 @@ object Ds {
     val radiusPill = 20.dp
 }
 
+/** 统一卡片标题栏：图标方块 + 标题 + 副标题 + 右侧操作，所有 Tab 共用 */
+@Composable
+fun CardHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    subtitle: String? = null,
+    trailing: (@Composable () -> Unit)? = null
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier.fillMaxWidth()) {
+        if (icon != null) {
+            Box(
+                Modifier.size(26.dp).clip(RoundedCornerShape(Ds.radiusXs))
+                    .background(Primary.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center
+            ) { Icon(icon, null, tint = Primary, modifier = Modifier.size(15.dp)) }
+            Spacer(Modifier.width(8.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                title, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold,
+                color = TextMain, maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    subtitle, fontSize = 10.sp, lineHeight = 13.sp, color = TextSub,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        trailing?.invoke()
+    }
+}
+
+/** 卡片标题栏右侧的紧凑文字操作 */
+@Composable
+fun HeaderAction(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    color: Color = Primary
+) {
+    TextButton(
+        onClick = onClick, enabled = enabled,
+        modifier = modifier.height(26.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+    ) {
+        Text(
+            text, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1,
+            color = if (enabled) color else color.copy(alpha = 0.4f)
+        )
+    }
+}
+
+/** 统一筛选 / 选项胶囊（所有 Tab 共用同一高度、圆角、配色） */
+@Composable
+fun TabChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    color: Color = Primary,
+    enabled: Boolean = true,
+    height: Int = 30
+) {
+    val bg by animateColorAsState(
+        if (selected) color.copy(alpha = 0.20f) else FieldBg, tween(180), label = "chipBg"
+    )
+    val fg by animateColorAsState(
+        if (selected) color else TextSub, tween(180), label = "chipFg"
+    )
+    val border by animateColorAsState(
+        if (selected) color.copy(alpha = 0.55f) else CardBorder, tween(180), label = "chipBorder"
+    )
+    Box(
+        modifier = modifier
+            .height(height.dp)
+            .clip(RoundedCornerShape(Ds.radiusPill))
+            .background(bg)
+            .border(1.dp, border, RoundedCornerShape(Ds.radiusPill))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            label, fontSize = 10.5.sp, lineHeight = 14.sp, maxLines = 1,
+            fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
+            color = if (enabled) fg else fg.copy(alpha = 0.45f)
+        )
+    }
+}
+
 /** 通用卡片：统一的圆角、描边、内边距与标题栏 */
 @Composable
 fun SectionCard(
@@ -86,29 +179,7 @@ fun SectionCard(
             verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else Ds.gap)
         ) {
             if (title != null) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    if (icon != null) {
-                        Box(
-                            Modifier.size(28.dp).clip(RoundedCornerShape(Ds.radiusXs))
-                                .background(Primary.copy(alpha = 0.14f)),
-                            contentAlignment = Alignment.Center
-                        ) { Icon(icon, null, tint = Primary, modifier = Modifier.size(16.dp)) }
-                        Spacer(Modifier.width(9.dp))
-                    }
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-                            color = TextMain, maxLines = 1, overflow = TextOverflow.Ellipsis
-                        )
-                        if (!subtitle.isNullOrBlank()) {
-                            Text(
-                                subtitle, fontSize = 10.sp, color = TextSub,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                    trailing?.invoke()
-                }
+                CardHeader(title = title, icon = icon, subtitle = subtitle, trailing = trailing)
             }
             content()
         }
@@ -211,7 +282,7 @@ fun Pill(text: String, color: Color, modifier: Modifier = Modifier, icon: ImageV
             Icon(icon, null, tint = anim, modifier = Modifier.size(11.dp))
             Spacer(Modifier.width(3.dp))
         }
-        Text(text, fontSize = 10.sp, fontWeight = FontWeight.Medium, color = anim, maxLines = 1)
+        Text(text, fontSize = 10.sp, lineHeight = 13.sp, fontWeight = FontWeight.Medium, color = anim, maxLines = 1)
     }
 }
 

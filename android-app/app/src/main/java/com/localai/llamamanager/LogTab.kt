@@ -1,7 +1,8 @@
 package com.localai.llamamanager
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,26 +15,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -156,120 +152,109 @@ fun LogTab(
         }
     }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 10.dp)) {
-        // 第一行：实时开关 + 关键词搜索 + 刷新
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            FilterChip(
-                selected = live, onClick = { live = !live },
-                modifier = Modifier.height(34.dp),
-                label = { Text(if (live) "● 实时" else "○ 暂停", fontSize = 11.sp) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = Success.copy(alpha = 0.2f),
-                    selectedLabelColor = Success,
-                    containerColor = CardBg, labelColor = TextSub
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = Ds.gutter, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(Ds.gap)
+    ) {
+        // 筛选区：与其它 Tab 相同的 SectionCard 标题栏 + 统一胶囊
+        SectionCard(
+            title = "日志筛选",
+            icon = Icons.Filled.Tune,
+            trailing = { Pill("共 ${entries.size} · 显示 ${filtered.size}", Primary) },
+            compact = true
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                TabChip(
+                    label = if (live) "● 实时" else "○ 暂停",
+                    selected = live, onClick = { live = !live },
+                    color = Success, height = 34
                 )
-            )
-            Spacer(Modifier.width(8.dp))
-            CompactTextField(
-                value = keyword, onValueChange = { keyword = it },
-                placeholder = "搜索关键字高亮…",
-                height = 34.dp,
-                modifier = Modifier.weight(1f),
-                trailing = {
-                    if (keyword.isNotEmpty()) {
-                        Icon(
-                            Icons.Filled.Close, "清除",
-                            modifier = Modifier.size(16.dp).clickable { keyword = "" },
-                            tint = TextSub
+                Spacer(Modifier.width(8.dp))
+                CompactTextField(
+                    value = keyword, onValueChange = { keyword = it },
+                    placeholder = "搜索关键字高亮…",
+                    height = 34.dp,
+                    modifier = Modifier.weight(1f),
+                    trailing = {
+                        if (keyword.isNotEmpty()) {
+                            Icon(
+                                Icons.Filled.Close, "清除",
+                                modifier = Modifier.size(16.dp).clickable { keyword = "" },
+                                tint = TextSub
+                            )
+                        }
+                    },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = {})
+                )
+                Spacer(Modifier.width(2.dp))
+                IconButton(onClick = { scope.launch { refresh() } }, modifier = Modifier.size(34.dp)) {
+                    Icon(Icons.Filled.Refresh, "刷新", tint = Primary, modifier = Modifier.size(18.dp))
+                }
+            }
+            // 来源维度过滤
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                sources.forEach { s ->
+                    TabChip(label = s, selected = source == s, onClick = { source = s })
+                }
+            }
+            // 级别维度过滤
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                levels.forEach { (label, lv) ->
+                    val c = when (lv) {
+                        LogLevel.ERROR -> KW_ERROR
+                        LogLevel.WARN -> KW_WARN
+                        else -> Success
+                    }
+                    TabChip(label = label, selected = levelFilter == lv, onClick = { levelFilter = lv }, color = c)
+                }
+            }
+        }
+
+        // 日志正文：同圆角描边 + 同标题栏
+        Card(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            shape = RoundedCornerShape(Ds.radius),
+            colors = CardDefaults.cardColors(containerColor = LogBg),
+            border = BorderStroke(1.dp, CardBorder)
+        ) {
+            Column(Modifier.fillMaxSize().padding(10.dp)) {
+                CardHeader(
+                    title = "实时日志",
+                    icon = Icons.Filled.Terminal,
+                    trailing = {
+                        HeaderAction(
+                            "复制结果",
+                            onClick = { onCopy(filtered.joinToString("\n") { "[${it.source}] ${it.text}" }) }
                         )
                     }
-                },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = {})
-            )
-            Spacer(Modifier.width(2.dp))
-            IconButton(onClick = { scope.launch { refresh() } }, modifier = Modifier.size(34.dp)) {
-                Icon(Icons.Filled.Refresh, "刷新", tint = Primary, modifier = Modifier.size(18.dp))
-            }
-        }
-
-        Spacer(Modifier.height(6.dp))
-        // 来源维度过滤
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-            sources.forEach { s ->
-                FilterChip(
-                    selected = source == s, onClick = { source = s },
-                    label = { Text(s, fontSize = 10.sp) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = Primary.copy(alpha = 0.25f),
-                        selectedLabelColor = Primary,
-                        containerColor = CardBg, labelColor = TextSub
-                    )
                 )
-            }
-        }
-        Spacer(Modifier.height(5.dp))
-        // 级别维度过滤
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-            levels.forEach { (label, lv) ->
-                FilterChip(
-                    selected = levelFilter == lv, onClick = { levelFilter = lv },
-                    label = { Text(label, fontSize = 10.sp) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = when (lv) {
-                            LogLevel.ERROR -> KW_ERROR.copy(alpha = 0.22f)
-                            LogLevel.WARN -> KW_WARN.copy(alpha = 0.22f)
-                            else -> Success.copy(alpha = 0.2f)
-                        },
-                        selectedLabelColor = when (lv) {
-                            LogLevel.ERROR -> KW_ERROR
-                            LogLevel.WARN -> KW_WARN
-                            else -> Success
-                        },
-                        containerColor = CardBg, labelColor = TextSub
-                    )
-                )
-            }
-        }
-        Spacer(Modifier.height(6.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("共 ${entries.size} 条 · 显示 ${filtered.size} 条", fontSize = 10.sp, color = TextSub)
-            Spacer(Modifier.weight(1f))
-            TextButton(onClick = { onCopy(filtered.joinToString("\n") { "[${it.source}] ${it.text}" }) }) {
-                Text("复制结果", fontSize = 10.sp)
-            }
-        }
-        Spacer(Modifier.height(4.dp))
-
-        Card(
-            modifier = Modifier.fillMaxSize(),
-            colors = CardDefaults.cardColors(containerColor = LogBg),
-            border = androidx.compose.foundation.BorderStroke(1.dp, CardBorder)
-        ) {
-            LazyColumn(state = listState, modifier = Modifier.fillMaxSize().padding(8.dp)) {
-                itemsIndexed(filtered) { _, e ->
-                    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                        Text(
-                            "[${e.source}]",
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 10.sp,
-                            color = ThemeController.palette.sourceColors[e.source] ?: TextSub,
-                            modifier = Modifier.padding(end = 5.dp)
-                        )
-                        Text(
-                            remember(e.text, keyword, ThemeController.accent, ThemeController.isDark) { highlightLog(e.text, keyword) },
-                            color = ThemeController.palette.logText,
-                            fontFamily = FontFamily.Monospace,
-                            fontSize = 10.5.sp,
-                            lineHeight = 15.sp,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                Spacer(Modifier.height(6.dp))
+                LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+                    itemsIndexed(filtered) { _, e ->
+                        Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                            Text(
+                                "[${e.source}]",
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 10.sp,
+                                color = ThemeController.palette.sourceColors[e.source] ?: TextSub,
+                                modifier = Modifier.padding(end = 5.dp)
+                            )
+                            Text(
+                                remember(e.text, keyword, ThemeController.accent, ThemeController.isDark) { highlightLog(e.text, keyword) },
+                                color = ThemeController.palette.logText,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 10.5.sp,
+                                lineHeight = 15.sp,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                 }
             }
