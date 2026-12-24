@@ -314,7 +314,7 @@ fun SettingsScreen(
                     Spacer(Modifier.width(6.dp))
                     Text("开源仓库", fontSize = 12.sp, color = Primary)
                 }
-                KeyValueRow("版本", "1.1.0", compact = true)
+                KeyValueRow("版本", "1.1.1", compact = true)
                 KeyValueRow("设备", android.os.Build.MODEL, compact = true)
                 KeyValueRow("推理引擎", "llama.cpp · Vulkan / OpenCL / CPU", compact = true)
                 KeyValueRow("模型", status.alias.ifBlank { "—" }, mono = true, compact = true)

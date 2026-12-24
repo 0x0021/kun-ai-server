@@ -209,17 +209,19 @@ private fun StatusControlCard(
                 }
                 HorizontalDivider(color = CardBorder)
                 // 6 项关键状态：竖屏 2 列 × 3 行，横屏 3 列 × 2 行
+                // 统一 2 列 × 3 行（横屏 3 列会把 HTTP 200 / 模型 ID 挤成省略号）；
+                // 运行时长已由右上角 Pill 展示，这里补上模型 ID
                 val info = listOf(
-                    "运行时长" to formatDuration(status.procSec),
                     "健康检查" to "HTTP ${status.health}",
                     "看门狗" to if (status.watchdog) {
                         if (landscape) "运行中" else "运行中 · ${status.watchdogPid}"
                     } else "未运行",
                     "息屏保活" to if (status.keepAliveReady) "已就绪" else "待修复",
                     "GPU 层" to status.ngl,
-                    "上下文" to status.ctx
+                    "上下文" to status.ctx,
+                    "模型" to status.alias
                 )
-                info.chunked(if (landscape) 3 else 2).forEach { pair ->
+                info.chunked(2).forEach { pair ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         pair.forEach { (k, v) ->
                             Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
